@@ -5,6 +5,8 @@ import { createSeed } from "./seed";
 import type {
   Copy,
   ExperienceItem,
+  OfferingItem,
+  OfferingKind,
   ProductItem,
   ProjectGroup,
   ProjectItem,
@@ -63,6 +65,7 @@ function normalize(value: unknown): SiteContent {
   const experience = isRecord(value.experience) ? value.experience : {};
   const projects = isRecord(value.projects) ? value.projects : {};
   const products = isRecord(value.products) ? value.products : {};
+  const offerings = isRecord(value.offerings) ? value.offerings : null;
   const team = isRecord(value.team) ? value.team : {};
 
   const skillItems = Array.isArray(skills.items) ? skills.items : seed.skills.items;
@@ -98,6 +101,11 @@ function normalize(value: unknown): SiteContent {
       skip: asCopy(isRecord(value.nav) ? value.nav.skip : seed.nav.skip),
       about: asCopy(isRecord(value.nav) ? value.nav.about : seed.nav.about),
       products: asCopy(isRecord(value.nav) ? value.nav.products : seed.nav.products),
+      order: (() => {
+        const nav = isRecord(value.nav) ? value.nav : {};
+        const label = asCopy("order" in nav ? nav.order : undefined);
+        return label.fa || label.en ? label : seed.nav.order;
+      })(),
       team: asCopy(isRecord(value.nav) ? value.nav.team : seed.nav.team),
       skills: asCopy(isRecord(value.nav) ? value.nav.skills : seed.nav.skills),
       experience: asCopy(isRecord(value.nav) ? value.nav.experience : seed.nav.experience),
@@ -116,6 +124,16 @@ function normalize(value: unknown): SiteContent {
       intro: asCopy(products.intro ?? seed.products.intro),
       items: productItems.map((item, index) => normalizeProduct(item, index)),
     },
+    offerings: offerings
+      ? {
+          eyebrow: asCopy(offerings.eyebrow ?? seed.offerings.eyebrow),
+          title: asCopy(offerings.title ?? seed.offerings.title),
+          intro: asCopy(offerings.intro ?? seed.offerings.intro),
+          items: Array.isArray(offerings.items)
+            ? offerings.items.map((item, index) => normalizeOffering(item, index))
+            : seed.offerings.items,
+        }
+      : seed.offerings,
     team: {
       eyebrow: asCopy(team.eyebrow ?? seed.team.eyebrow),
       title: asCopy(team.title ?? seed.team.title),
@@ -290,6 +308,21 @@ function asStringList(value: unknown): string[] {
     .filter((entry): entry is string => typeof entry === "string")
     .map((entry) => entry.trim())
     .filter(Boolean);
+}
+
+function asOfferingKind(value: unknown): OfferingKind {
+  return value === "service" ? "service" : "product";
+}
+
+function normalizeOffering(value: unknown, index: number): OfferingItem {
+  const item = isRecord(value) ? value : {};
+  return {
+    id: asId(item.id, `offering-${index + 1}`),
+    visible: item.visible !== false,
+    kind: asOfferingKind(item.kind),
+    name: asCopy(item.name),
+    description: asCopy(item.description),
+  };
 }
 
 function normalizeProduct(value: unknown, index: number): ProductItem {

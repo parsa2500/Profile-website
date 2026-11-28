@@ -52,6 +52,16 @@ export type ProductItem = {
   url: string;
 };
 
+export type OfferingKind = "product" | "service";
+
+export type OfferingItem = {
+  id: string;
+  visible: boolean;
+  kind: OfferingKind;
+  name: Copy;
+  description: Copy;
+};
+
 export type TeamMember = {
   id: string;
   visible: boolean;
@@ -116,6 +126,7 @@ export type SiteContent = {
     skip: Copy;
     about: Copy;
     products: Copy;
+    order: Copy;
     team: Copy;
     skills: Copy;
     experience: Copy;
@@ -155,6 +166,12 @@ export type SiteContent = {
     title: Copy;
     intro: Copy;
     items: ProductItem[];
+  };
+  offerings: {
+    eyebrow: Copy;
+    title: Copy;
+    intro: Copy;
+    items: OfferingItem[];
   };
   team: {
     eyebrow: Copy;

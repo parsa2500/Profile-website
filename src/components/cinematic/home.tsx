@@ -13,6 +13,7 @@ export async function CinematicHome() {
       hero={content.hero}
       about={content.about}
       products={content.products}
+      offerings={content.offerings}
       projects={content.projects}
       team={content.team}
       skills={content.skills}

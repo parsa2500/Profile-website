@@ -8,6 +8,7 @@ import { About } from "@/components/sections/about";
 import { Contact } from "@/components/sections/contact";
 import { CustomSections } from "@/components/sections/custom-sections";
 import { Experience } from "@/components/sections/experience";
+import { Offerings } from "@/components/sections/offerings";
 import { Hero } from "@/components/sections/hero";
 import { Products } from "@/components/sections/products";
 import { Projects } from "@/components/sections/projects";
@@ -38,6 +39,12 @@ export default async function HomePage({
 
   const showStats = content.stats.some((item) => item.visible && item.value.trim());
   const showProducts = content.products.items.some((item) => item.visible);
+  const showOfferings = content.offerings.items.some(
+    (item) => item.visible && (pick(item.name, activeLocale) || pick(item.description, activeLocale)),
+  );
+  const orderNav = showOfferings
+    ? [{ id: "order", href: "#order", label: pick(content.nav.order, activeLocale) }]
+    : [];
   const showTeam = content.team.members.some((member) => member.visible);
   const customNav = content.customSections
     .filter((section) => section.visible)
@@ -78,6 +85,7 @@ export default async function HomePage({
       label: pick(content.nav.experience, activeLocale),
     },
     ...customNav,
+    ...orderNav,
     { id: "contact", href: "#contact", label: pick(content.nav.contact, activeLocale) },
   ];
   const cinematicNav: NavItem[] = [
@@ -95,6 +103,7 @@ export default async function HomePage({
     ...(showTeam
       ? [{ id: "team", href: "#team", label: pick(content.nav.team, activeLocale) }]
       : []),
+    ...orderNav,
     { id: "contact", href: "#contact", label: pick(content.nav.contact, activeLocale) },
   ];
   const navItems = content.template === "cinematic" ? cinematicNav : fullNav;
@@ -135,6 +144,7 @@ export default async function HomePage({
             <Skills />
             <Experience />
             <CustomSections />
+            <Offerings />
             <Contact />
           </>
         )}

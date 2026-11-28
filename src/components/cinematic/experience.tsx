@@ -26,6 +26,7 @@ import type {
   TeamMember,
 } from "@/content/types";
 import { pick } from "@/content/types";
+import { OfferingsView } from "@/components/offerings-view";
 import { PuffBurst } from "./puff-burst";
 import { FadeRise, ScrollHeadline } from "./scroll-kit";
 import { CitySlot, CountUpValue } from "./stat-motion";
@@ -37,6 +38,7 @@ export type CinematicPayload = {
   hero: SiteContent["hero"];
   about: SiteContent["about"];
   products: { eyebrow: Copy; title: Copy; intro: Copy; items: ProductItem[] };
+  offerings: SiteContent["offerings"];
   projects: SiteContent["projects"];
   team: SiteContent["team"];
   skills: { eyebrow: Copy; title: Copy; items: SkillItem[] };
@@ -803,6 +805,13 @@ export function CinematicExperience(props: CinematicPayload) {
           </div>
         </section>
       ))}
+
+      <OfferingsView
+        locale={locale}
+        offerings={props.offerings}
+        email={email}
+        cinematic
+      />
 
       <section id="contact" className="scroll-mt-[var(--header-h)] border-t border-line">
         <div className="cinematic-pad mx-auto max-w-6xl px-5 md:px-8">

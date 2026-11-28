@@ -17,6 +17,7 @@ import {
   Mail,
   Package,
   Palette,
+  ShoppingBag,
   Plus,
   Save,
   Sparkles,
@@ -31,6 +32,7 @@ import { useState, type ReactNode } from "react";
 import type {
   Copy,
   ExperienceItem,
+  OfferingItem,
   ProductItem,
   ProjectItem,
   SiteContent,
@@ -47,6 +49,7 @@ type PanelId =
   | "hero"
   | "about"
   | "products"
+  | "offerings"
   | "team"
   | "skills"
   | "experience"
@@ -64,6 +67,7 @@ const panels: { id: PanelId; label: string; icon: LucideIcon }[] = [
   { id: "hero", label: "معرفی", icon: Sparkles },
   { id: "about", label: "درباره", icon: Info },
   { id: "products", label: "محصولات", icon: Package },
+  { id: "offerings", label: "سفارش‌ها", icon: ShoppingBag },
   { id: "team", label: "تیم", icon: Users },
   { id: "skills", label: "مهارت‌ها", icon: Wrench },
   { id: "experience", label: "تجربه", icon: Briefcase },
@@ -417,6 +421,12 @@ export function Editor({ initial }: { initial: SiteContent }) {
     patch({ products: { ...draft.products, items } });
   }
 
+  function updateOffering(index: number, partial: Partial<OfferingItem>) {
+    const items = draft.offerings.items.slice();
+    items[index] = { ...items[index], ...partial };
+    patch({ offerings: { ...draft.offerings, items } });
+  }
+
   function updateMember(index: number, partial: Partial<TeamMember>) {
     const members = draft.team.members.slice();
     members[index] = { ...members[index], ...partial };
@@ -705,6 +715,7 @@ export function Editor({ initial }: { initial: SiteContent }) {
               [
                 ["about", "درباره"],
                 ["products", "محصولات"],
+                ["order", "سفارش"],
                 ["team", "تیم"],
                 ["skills", "مهارت‌ها"],
                 ["experience", "تجربه"],
@@ -895,6 +906,111 @@ export function Editor({ initial }: { initial: SiteContent }) {
                 >
                   افزودن نکته برجسته
                 </button>
+              </ItemCard>
+            ))}
+          </PanelCard>
+        ) : null}
+
+        {panel === "offerings" ? (
+          <PanelCard
+            title="سفارش‌ها"
+            action={
+              <AddButton
+                label="افزودن محصول یا خدمت"
+                onClick={() =>
+                  patch({
+                    offerings: {
+                      ...draft.offerings,
+                      items: [
+                        ...draft.offerings.items,
+                        {
+                          id: `offering-${crypto.randomUUID()}`,
+                          visible: true,
+                          kind: "product",
+                          name: emptyCopy(),
+                          description: emptyCopy(),
+                        },
+                      ],
+                    },
+                  })
+                }
+              />
+            }
+          >
+            <BilingualField
+              label="برچسب کوچک"
+              value={draft.offerings.eyebrow}
+              onChange={(eyebrow) => patch({ offerings: { ...draft.offerings, eyebrow } })}
+            />
+            <BilingualField
+              label="عنوان بخش"
+              value={draft.offerings.title}
+              onChange={(title) => patch({ offerings: { ...draft.offerings, title } })}
+            />
+            <BilingualField
+              label="مقدمه"
+              multiline
+              value={draft.offerings.intro}
+              onChange={(intro) => patch({ offerings: { ...draft.offerings, intro } })}
+            />
+            {draft.offerings.items.map((item, index) => (
+              <ItemCard key={item.id}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={item.visible}
+                      onChange={(event) => updateOffering(index, { visible: event.target.checked })}
+                    />
+                    نمایش
+                  </label>
+                  <RowActions
+                    index={index}
+                    length={draft.offerings.items.length}
+                    onMove={(direction) =>
+                      patch({
+                        offerings: {
+                          ...draft.offerings,
+                          items: moveItem(draft.offerings.items, index, direction),
+                        },
+                      })
+                    }
+                    onRemove={() =>
+                      patch({
+                        offerings: {
+                          ...draft.offerings,
+                          items: draft.offerings.items.filter((_, itemIndex) => itemIndex !== index),
+                        },
+                      })
+                    }
+                  />
+                </div>
+                <label className="grid gap-2 text-sm">
+                  نوع
+                  <select
+                    className="admin-field"
+                    value={item.kind}
+                    onChange={(event) =>
+                      updateOffering(index, {
+                        kind: event.target.value === "service" ? "service" : "product",
+                      })
+                    }
+                  >
+                    <option value="product">محصول</option>
+                    <option value="service">خدمت</option>
+                  </select>
+                </label>
+                <BilingualField
+                  label="نام"
+                  value={item.name}
+                  onChange={(name) => updateOffering(index, { name })}
+                />
+                <BilingualField
+                  label="توضیح"
+                  multiline
+                  value={item.description}
+                  onChange={(description) => updateOffering(index, { description })}
+                />
               </ItemCard>
             ))}
           </PanelCard>

@@ -212,6 +212,7 @@ export function createSeed(): SiteContent {
       skip: copy(fa.nav.skip, en.nav.skip),
       about: copy(fa.nav.about, en.nav.about),
       products: copy(fa.nav.products, en.nav.products),
+      order: copy("سفارش", "Order"),
       team: copy(fa.nav.team, en.nav.team),
       skills: copy(fa.nav.skills, en.nav.skills),
       experience: copy(fa.nav.experience, en.nav.experience),
@@ -254,6 +255,36 @@ export function createSeed(): SiteContent {
       title: copy(fa.products.title, en.products.title),
       intro: copy(fa.products.intro, en.products.intro),
       items: products(),
+    },
+    offerings: {
+      eyebrow: copy("سفارش", "Order"),
+      title: copy("محصول یا خدمت", "Product or service"),
+      intro: copy(
+        "آنچه را لازم دارید انتخاب کنید و توضیحش را بخوانید؛ سفارش از راه تماس ثبت می‌شود.",
+        "Pick what you need, read the description, and place the order through contact.",
+      ),
+      items: [
+        {
+          id: "offer-pulse",
+          visible: true,
+          kind: "product",
+          name: copy("Pulse Board", "Pulse Board"),
+          description: copy(
+            "داشبورد سبک برای وضعیت پروژه، تحویل و سیگنال‌های پشتیبانی. مناسب تیمی که می‌خواهد پیشرفت و مراقبت را در یک صفحه ببیند.",
+            "A light dashboard for project status, delivery, and support signals. For a team that wants progress and care on one screen.",
+          ),
+        },
+        {
+          id: "offer-research",
+          visible: true,
+          kind: "service",
+          name: copy("اسپرینت تحقیق", "Research sprint"),
+          description: copy(
+            "یک دوره کوتاه مصاحبه و تست کاربردپذیری تا فرضیه محصول روشن شود و بک‌لاگ بعدی قابل اتکا باشد.",
+            "A short run of interviews and usability tests so the product hypothesis is clear and the next backlog is reliable.",
+          ),
+        },
+      ],
     },
     team: {
       eyebrow: copy(fa.team.eyebrow, en.team.eyebrow),
