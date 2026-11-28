@@ -16,7 +16,7 @@ export function Cover({
   priority?: boolean;
   className?: string;
 }) {
-  const frame = `relative overflow-hidden bg-muted ${className}`;
+  const frame = `${className.includes("absolute") ? "" : "relative "}overflow-hidden bg-muted ${className}`;
   const resolved = assetPath(src || "/templates/html-site.jpg");
 
   if (src.startsWith("http://") || src.startsWith("https://")) {

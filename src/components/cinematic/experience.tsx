@@ -8,7 +8,7 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { Cover } from "@/components/cover";
 import { ExperienceTrack, Marquee } from "@/components/motion";
@@ -30,20 +30,6 @@ import { PuffBurst } from "./puff-burst";
 import { FadeRise, ScrollHeadline } from "./scroll-kit";
 import { CitySlot, CountUpValue } from "./stat-motion";
 import { TypeLine } from "./type-line";
-
-function subscribeNarrow(onChange: () => void) {
-  const media = window.matchMedia("(max-width: 767px)");
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-}
-
-function useNarrowViewport() {
-  return useSyncExternalStore(
-    subscribeNarrow,
-    () => window.matchMedia("(max-width: 767px)").matches,
-    () => false,
-  );
-}
 
 export type CinematicPayload = {
   locale: string;
@@ -103,15 +89,13 @@ function HeroOpen({
   contactLabel: string;
 }) {
   const reduce = useReducedMotion();
-  const narrow = useNarrowViewport();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end end"],
   });
 
-  // Logo visible → center seam drops → doors + logo halves open slower → copy reveals.
-  // On narrow viewports, reveal copy earlier so short scrolls still feel alive.
+  // Same timeline on every width: logo, seam, doors, then copy. Runway length matches desktop.
   const logoOpacity = useTransform(scrollYProgress, [0, 0.06, 0.14], [0, 1, 1]);
   const seamScale = useTransform(scrollYProgress, [0.08, 0.2], [0, 1]);
   const doorAmount = useTransform(scrollYProgress, [0.18, 0.65], [0, 1]);
@@ -121,22 +105,8 @@ function HeroOpen({
   const scale = useTransform(scrollYProgress, [0.18, 0.75], [1.45, 1]);
   const blur = useTransform(scrollYProgress, [0.18, 0.42, 0.75], [8, 2, 0]);
   const filter = useTransform(blur, (v) => `blur(${v}px)`);
-  const narrowRef = useRef(narrow);
-  narrowRef.current = narrow;
-  const textOpacity = useTransform(scrollYProgress, (v) => {
-    const start = narrowRef.current ? 0.2 : 0.28;
-    const end = narrowRef.current ? 0.45 : 0.55;
-    if (v <= start) return 0.9;
-    if (v >= end) return 1;
-    return 0.9 + 0.1 * ((v - start) / (end - start));
-  });
-  const textY = useTransform(scrollYProgress, (v) => {
-    const start = narrowRef.current ? 0.2 : 0.28;
-    const end = narrowRef.current ? 0.45 : 0.55;
-    if (v <= start) return 10;
-    if (v >= end) return 0;
-    return 10 * (1 - (v - start) / (end - start));
-  });
+  const textOpacity = useTransform(scrollYProgress, [0.28, 0.55], [0.9, 1]);
+  const textY = useTransform(scrollYProgress, [0.28, 0.55], [10, 0]);
   const veil = useTransform(scrollYProgress, [0.18, 0.65], [0.72, 0.28]);
 
   const name = t(hero.name, locale);
@@ -159,13 +129,13 @@ function HeroOpen({
           <p className="text-sm tracking-[0.22em] text-accent uppercase">
             {t(hero.eyebrow, locale)}
           </p>
-          <h1 className="mt-3 max-w-4xl text-4xl font-medium leading-[0.95] tracking-tight text-white md:mt-4 md:text-8xl">
+          <h1 className="cine-display mt-3 max-w-4xl font-medium text-white md:mt-4">
             {name}
           </h1>
-          <p className="mt-4 max-w-xl text-base text-white/90 md:mt-6 md:text-xl">
+          <p className="mt-4 max-w-xl text-lg text-white/90 md:mt-6 md:text-2xl">
             {t(hero.role, locale)}
           </p>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-white/75 md:mt-4 md:text-base md:leading-8">
+          <p className="mt-3 max-w-2xl text-base leading-7 text-white/75 md:mt-4 md:text-lg md:leading-8">
             {t(hero.summary, locale)}
           </p>
           <div className="mt-6 flex flex-wrap gap-3 md:mt-8">
@@ -188,7 +158,7 @@ function HeroOpen({
   }
 
   return (
-    <section id="top" ref={ref} className="relative h-[160vh] md:h-[230vh]">
+    <section id="top" ref={ref} className="relative h-[230vh]">
       <div className="sticky top-[var(--header-h)] z-10 h-[var(--cinematic-remaining)] overflow-hidden bg-black touch-pan-y">
         <motion.div className="absolute inset-0" style={{ scale, filter }}>
           <Cover
@@ -234,13 +204,13 @@ function HeroOpen({
           <p className="text-sm tracking-[0.22em] text-accent uppercase">
             {t(hero.eyebrow, locale)}
           </p>
-          <h1 className="mt-3 max-w-4xl text-4xl font-medium leading-[0.95] tracking-tight text-white md:mt-4 md:text-8xl">
+          <h1 className="cine-display mt-3 max-w-4xl font-medium text-white md:mt-4">
             {name}
           </h1>
-          <p className="mt-4 max-w-xl text-base text-white/90 md:mt-6 md:text-2xl">
+          <p className="mt-4 max-w-xl text-lg text-white/90 md:mt-6 md:text-2xl">
             {t(hero.role, locale)}
           </p>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-white/75 md:mt-4 md:text-lg md:leading-8">
+          <p className="mt-3 max-w-2xl text-base leading-7 text-white/75 md:mt-4 md:text-lg md:leading-8">
             {t(hero.summary, locale)}
           </p>
           <div className="mt-6 flex flex-wrap gap-3 md:mt-8">
@@ -278,12 +248,12 @@ function StatsReel({ locale, stats }: { locale: string; stats: StatItem[] }) {
                   <CitySlot
                     locale={locale}
                     finalValue={item.value}
-                    className="text-5xl font-medium tracking-tight md:text-6xl"
+                    className="text-[clamp(1.7rem,8.5vw,3rem)] font-medium tracking-tight whitespace-nowrap md:text-6xl"
                   />
                 ) : (
                   <CountUpValue
                     value={item.value}
-                    className="text-5xl font-medium tracking-tight md:text-6xl"
+                    className="text-[clamp(1.7rem,8.5vw,3rem)] font-medium tracking-tight whitespace-nowrap md:text-6xl"
                   />
                 )}
                 <p className="mt-3 text-sm text-muted-fg">{t(item.label, locale)}</p>
@@ -306,7 +276,6 @@ function AboutWipe({
   hero: SiteContent["hero"];
 }) {
   const reduce = useReducedMotion();
-  const narrow = useNarrowViewport();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -320,12 +289,7 @@ function AboutWipe({
   const markOpacity = useTransform(scrollYProgress, [0, 0.08, 0.28, 0.42], [1, 1, 0.35, 0]);
   const markScale = useTransform(scrollYProgress, [0, 0.35], [1, 1.12]);
   const stageFade = useTransform(scrollYProgress, [0.82, 1], [1, 0]);
-  const narrowRef = useRef(narrow);
-  narrowRef.current = narrow;
-  const copyReady = useTransform(scrollYProgress, (v) => {
-    const threshold = narrowRef.current ? 0.32 : 0.42;
-    return v >= threshold ? 1 : 0;
-  });
+  const copyReady = useTransform(scrollYProgress, (v) => (v >= 0.42 ? 1 : 0));
   const [typing, setTyping] = useState(false);
 
   useLayoutEffect(() => {
@@ -351,13 +315,13 @@ function AboutWipe({
           <Cover
             src={about.image}
             alt={title}
-            sizes="50vw"
+            sizes="(min-width: 1024px) 50vw, 100vw"
             className="min-h-80 rounded-none"
           />
           <div>
             <p className="text-sm text-accent">{eyebrow}</p>
-            <h2 className="mt-3 text-4xl font-medium md:text-5xl">{title}</h2>
-            <p className="mt-5 text-lg leading-8">{body}</p>
+            <h2 className="cine-title mt-3 font-medium">{title}</h2>
+            <p className="mt-5 text-base leading-7 md:text-lg md:leading-8">{body}</p>
           </div>
         </div>
       </section>
@@ -365,7 +329,7 @@ function AboutWipe({
   }
 
   return (
-    <section id="about" ref={ref} className="relative z-10 h-[170vh] scroll-mt-[var(--header-h)] md:h-[240vh]">
+    <section id="about" ref={ref} className="relative z-10 h-[240vh] scroll-mt-[var(--header-h)]">
       <div className="sticky top-[var(--header-h)] flex h-[var(--cinematic-remaining)] items-center overflow-hidden bg-black touch-pan-y">
         <motion.div className="absolute inset-0" style={{ opacity: stageFade }}>
           <div className="absolute inset-0">
@@ -393,7 +357,7 @@ function AboutWipe({
             className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
             style={{ opacity: markOpacity, scale: markScale }}
           >
-            <BrandMark className="size-[clamp(4.5rem,18vw,9rem)]" />
+            <BrandMark className="size-[clamp(7rem,18vw,9rem)]" />
           </motion.div>
 
           <div className="cinematic-band relative z-10 mx-auto flex w-full max-w-6xl flex-col justify-center px-5 md:px-8">
@@ -409,7 +373,7 @@ function AboutWipe({
               active={typing}
               delayMs={80}
               charMs={28}
-              className="mt-3 max-w-3xl text-3xl font-medium tracking-tight text-white md:mt-4 md:text-6xl"
+              className="cine-title mt-3 max-w-3xl font-medium text-white md:mt-4"
             />
             <TypeLine
               text={body}
@@ -418,11 +382,11 @@ function AboutWipe({
               charMs={14}
               className="mt-4 max-w-2xl text-base leading-7 text-white/80 md:mt-5 md:text-lg md:leading-8"
             />
-            <dl className="mt-6 grid gap-3 sm:grid-cols-3 md:mt-8">
+            <dl className="mt-6 grid grid-cols-3 gap-2 md:mt-8 md:gap-3">
               {facts.map((fact, index) => (
                 <motion.div
                   key={fact.label}
-                  className="liquid-glass-sm px-4 py-4"
+                  className="liquid-glass-sm min-w-0 px-3 py-3 md:px-4 md:py-4"
                   initial={{ opacity: 0, y: 24 }}
                   animate={typing ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
                   transition={{
@@ -432,7 +396,7 @@ function AboutWipe({
                   }}
                 >
                   <dt className="text-xs text-white/60">{fact.label}</dt>
-                  <dd className="mt-2 text-sm leading-6 text-white">{fact.value}</dd>
+                  <dd className="mt-2 text-sm leading-6 break-words text-white">{fact.value}</dd>
                 </motion.div>
               ))}
             </dl>
@@ -505,8 +469,8 @@ function ProductRail({
                 <Cover
                   src={item.image}
                   alt={t(item.name, locale)}
-                  sizes="50vw"
-                  className="aspect-[3/4] max-h-[min(calc(var(--cinematic-band)*0.55),22rem)] rounded-none"
+                  sizes="(min-width: 768px) 50vw, 100vw"
+                  className="h-[var(--product-frame)] rounded-none"
                 />
                 <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/95 via-black/55 to-transparent px-5 pb-5 pt-16">
                   <p className="text-xs tracking-wide text-accent">{t(item.tagline, locale)}</p>
@@ -527,7 +491,7 @@ function ProductRail({
     <section
       id="products"
       ref={ref}
-      className="relative z-20 h-[200vh] scroll-mt-[var(--header-h)] border-t border-line md:h-[280vh]"
+      className="relative z-20 h-[280vh] scroll-mt-[var(--header-h)] border-t border-line"
     >
       <div className="sticky top-[var(--header-h)] flex h-[var(--cinematic-remaining)] flex-col overflow-hidden bg-[var(--color-bg)] touch-pan-y">
         <div className="cinematic-band flex min-h-0 flex-col justify-center">
@@ -546,7 +510,7 @@ function ProductRail({
           </div>
           <motion.div
             ref={trackRef}
-            className="mt-6 flex min-h-0 w-max flex-1 gap-5 px-5 md:mt-10 md:px-8"
+            className="mt-4 flex min-h-0 w-max flex-1 gap-5 ps-5 pe-8 md:mt-10 md:ps-8 md:pe-12"
             style={{ x: xShift }}
           >
             {visible.map((item) => {
@@ -555,28 +519,28 @@ function ProductRail({
               return (
                 <article
                   key={item.id}
-                  className="liquid-glass w-[min(78vw,24rem)] shrink-0 overflow-hidden"
+                  className="liquid-glass flex h-full min-h-0 w-[min(78vw,24rem)] shrink-0 flex-col overflow-hidden"
                 >
-                  <div className="relative max-h-[min(calc(var(--cinematic-band)*0.55),22rem)]">
+                  <div className="relative min-h-32 flex-1 overflow-hidden">
                     <Cover
                       src={item.image}
                       alt={name}
-                      sizes="24rem"
-                      className="aspect-[3/4] max-h-[min(calc(var(--cinematic-band)*0.55),22rem)] rounded-none"
+                      sizes="(max-width: 767px) 78vw, 24rem"
+                      className="absolute inset-0 h-full w-full rounded-none"
                     />
                     <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/95 via-black/55 to-transparent px-5 pb-5 pt-16">
                       <p className="text-xs tracking-wide text-accent">{t(item.tagline, locale)}</p>
                       <h3 className="mt-2 text-2xl font-medium text-white md:text-3xl">{name}</h3>
                     </div>
                   </div>
-                  <div className="p-5 md:p-6">
+                  <div className="shrink-0 p-4 md:p-6">
                     <p className="text-sm leading-7 text-muted-fg">{t(item.summary, locale)}</p>
                     {href ? (
                       <a
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-4 inline-flex text-sm text-accent hover:opacity-80"
+                        className="mt-3 inline-flex min-h-11 items-center text-sm text-accent hover:opacity-80 md:mt-4"
                       >
                         {linkLabel}
                       </a>
@@ -610,10 +574,10 @@ function ProjectStack({
           <p className="text-sm tracking-[0.22em] text-accent uppercase">
             {t(projects.eyebrow, locale)}
           </p>
-          <h2 className="mt-4 text-4xl font-medium tracking-tight md:text-6xl">
+          <h2 className="cine-title mt-4 font-medium">
             {t(projects.title, locale)}
           </h2>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-fg">
+          <p className="mt-4 max-w-2xl text-base leading-7 text-muted-fg md:mt-5 md:text-lg md:leading-8">
             {t(projects.intro, locale)}
           </p>
         </FadeRise>
@@ -665,7 +629,7 @@ function ProjectCard({
       <Cover
         src={item.image}
         alt={title}
-        sizes="50vw"
+        sizes="(min-width: 768px) 46vw, 100vw"
         className="aspect-[16/11] rounded-none md:aspect-auto md:min-h-[22rem]"
       />
       <div className="flex flex-col justify-center p-6 md:p-10">
@@ -737,10 +701,10 @@ export function CinematicExperience(props: CinematicPayload) {
               <p className="text-sm tracking-[0.22em] text-accent uppercase">
                 {t(props.team.eyebrow, locale)}
               </p>
-              <h2 className="mt-4 max-w-3xl text-4xl font-medium tracking-tight md:text-6xl">
+              <h2 className="cine-title mt-4 max-w-3xl font-medium">
                 {t(props.team.title, locale)}
               </h2>
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-fg">
+              <p className="mt-4 max-w-2xl text-base leading-7 text-muted-fg md:mt-5 md:text-lg md:leading-8">
                 {t(props.team.intro, locale)}
               </p>
             </FadeRise>
@@ -761,7 +725,7 @@ export function CinematicExperience(props: CinematicPayload) {
             <p className="text-sm tracking-[0.22em] text-accent uppercase">
               {t(props.skills.eyebrow, locale)}
             </p>
-            <h2 className="mt-4 text-4xl font-medium tracking-tight md:text-6xl">
+            <h2 className="cine-title mt-4 font-medium">
               {t(props.skills.title, locale)}
             </h2>
           </FadeRise>
@@ -787,7 +751,7 @@ export function CinematicExperience(props: CinematicPayload) {
             <p className="text-sm tracking-[0.22em] text-accent uppercase">
               {t(props.experience.eyebrow, locale)}
             </p>
-            <h2 className="mt-4 text-4xl font-medium tracking-tight md:text-6xl">
+            <h2 className="cine-title mt-4 font-medium">
               {t(props.experience.title, locale)}
             </h2>
           </FadeRise>
@@ -825,16 +789,16 @@ export function CinematicExperience(props: CinematicPayload) {
                 <Cover
                   src={section.image}
                   alt={t(section.title, locale)}
-                  sizes="50vw"
+                  sizes="(min-width: 1024px) 50vw, 100vw"
                   className="min-h-64 rounded-none"
                 />
               </FadeRise>
             ) : null}
             <FadeRise>
-              <h2 className="text-3xl font-medium tracking-tight md:text-5xl">
+              <h2 className="cine-title font-medium">
                 {t(section.title, locale)}
               </h2>
-              <p className="mt-5 text-lg leading-8 text-muted-fg">{t(section.body, locale)}</p>
+              <p className="mt-5 text-base leading-7 text-muted-fg md:text-lg md:leading-8">{t(section.body, locale)}</p>
             </FadeRise>
           </div>
         </section>
@@ -842,13 +806,13 @@ export function CinematicExperience(props: CinematicPayload) {
 
       <section id="contact" className="scroll-mt-[var(--header-h)] border-t border-line">
         <div className="cinematic-pad mx-auto max-w-6xl px-5 md:px-8">
-          <div className="liquid-glass relative overflow-hidden px-6 py-12 md:px-12 md:py-16">
+          <div className="liquid-glass relative overflow-hidden px-6 pt-16 pb-12 md:px-12 md:py-16">
             <Marquee text={t(props.contact.title, locale)} />
             <div className="relative">
               <p className="text-sm tracking-[0.22em] text-accent uppercase">
                 {t(props.contact.eyebrow, locale)}
               </p>
-              <h2 className="mt-4 max-w-3xl text-4xl font-medium tracking-tight md:text-6xl">
+              <h2 className="cine-title mt-4 max-w-3xl font-medium">
                 {t(props.contact.title, locale)}
               </h2>
               <p className="mt-5 max-w-xl leading-7 text-muted-fg">

@@ -31,11 +31,11 @@ export function PuffBurst({
   });
 
   useEffect(() => {
-    const narrow = window.matchMedia("(max-width: 767px)").matches;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canvas = canvasRef.current;
-    if (!canvas || narrow || reduce) return;
+    if (!canvas || reduce) return;
 
+    const narrowQuery = window.matchMedia("(max-width: 767px)");
     let frame = 0;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -44,7 +44,7 @@ export function PuffBurst({
       const parent = canvas.parentElement;
       const width = parent?.clientWidth ?? 800;
       const height = parent?.clientHeight ?? 640;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, narrowQuery.matches ? 1.25 : 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -53,6 +53,7 @@ export function PuffBurst({
     };
     resize();
     window.addEventListener("resize", resize);
+    narrowQuery.addEventListener("change", resize);
 
     const spawn = (count: number) => {
       const width = canvas.clientWidth;
@@ -69,8 +70,9 @@ export function PuffBurst({
           size: 1.5 + Math.random() * 4,
         });
       }
-      if (particles.current.length > 180) {
-        particles.current.splice(0, particles.current.length - 180);
+      const cap = narrowQuery.matches ? 72 : 180;
+      if (particles.current.length > cap) {
+        particles.current.splice(0, particles.current.length - cap);
       }
     };
 
@@ -79,8 +81,9 @@ export function PuffBurst({
       const height = canvas.clientHeight;
       ctx.clearRect(0, 0, width, height);
       const power = intensity.current;
+      const burst = narrowQuery.matches ? 3 : 6;
       if (power > 0.08) {
-        spawn(Math.ceil(power * 6));
+        spawn(Math.ceil(power * burst));
       }
       particles.current = particles.current
         .map((p) => ({
@@ -107,13 +110,14 @@ export function PuffBurst({
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
+      narrowQuery.removeEventListener("change", resize);
     };
   }, []);
 
   return (
     <canvas
       ref={canvasRef}
-      className={`pointer-events-none absolute inset-0 hidden md:block ${className}`}
+      className={`pointer-events-none absolute inset-0 ${className}`}
       aria-hidden="true"
     />
   );

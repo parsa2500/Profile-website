@@ -43,7 +43,7 @@ export function Header({
   }, [open]);
 
   return (
-    <header className="liquid-header sticky top-0 z-40 border-b border-line">
+    <header className="liquid-header sticky top-0 z-40 border-b border-line pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-5 md:h-16 md:px-8">
         <a href="#top" className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)}>
           <BrandMark className="size-8" priority spin />
@@ -88,7 +88,7 @@ export function Header({
           aria-modal="true"
           aria-label={menu}
         >
-          <nav className="mx-auto grid max-h-[min(70vh,28rem)] w-full max-w-6xl gap-1 overflow-y-auto px-5 py-4 md:px-8">
+          <nav className="mx-auto grid max-h-[min(70vh,28rem)] w-full max-w-6xl gap-1 overflow-y-auto px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-8">
             {items.map((item) => (
               <a
                 key={item.id}

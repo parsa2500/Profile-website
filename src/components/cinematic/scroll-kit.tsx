@@ -39,9 +39,9 @@ export function ScrollHeadline({
   return (
     <div className="mx-auto w-full max-w-6xl px-5 md:px-8">
       <p className="text-sm tracking-[0.22em] text-accent uppercase">{eyebrow}</p>
-      <h2 className="mt-4 max-w-4xl text-4xl font-medium tracking-tight md:text-6xl">{title}</h2>
+      <h2 className="cine-title mt-3 max-w-4xl font-medium md:mt-4">{title}</h2>
       {intro ? (
-        <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-fg">{intro}</p>
+        <p className="mt-3 max-w-2xl text-base leading-7 text-muted-fg md:mt-5 md:text-lg md:leading-8">{intro}</p>
       ) : null}
     </div>
   );

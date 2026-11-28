@@ -27,7 +27,7 @@ Apple-like product-page cinema across four templates — large type, full-bleed 
 
 - Latin: Space Grotesk (`--font-latin`)
 - Persian: Vazirmatn (`--font-persian`)
-- Hero brand ~`text-6xl` / `md:text-8xl`; section titles ~`text-4xl` / `md:text-5xl`
+- Hero brand scales with the viewport up to `6rem` from `md`; section titles scale up to `3.75rem` from `md`
 
 ### Color
 
@@ -37,7 +37,7 @@ Semantic tokens in `globals.css` (`--color-bg/fg/card/accent/...`). Templates ov
 
 - Focal: hero `Sequence` + `MaskReveal`; cinematic template uses sticky `useScroll` stages instead
 - Support: product horizontal snap on mobile, team department tab swap + stagger, experience track fill, `StickyReveal` on stats, contact marquee
-- Budget: Three.js `HeroField` only `md+`; honor `prefers-reduced-motion`
+- Budget: Three.js `HeroField` and the pointer light only `md+`; cinematic puff runs on small screens with a lower particle cap; honor `prefers-reduced-motion`
 
 ## Composition
 

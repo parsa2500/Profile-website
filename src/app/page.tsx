@@ -11,7 +11,7 @@ export default function RootPage() {
         <head>
           <meta charSet="utf-8" />
           <meta httpEquiv="refresh" content={`0;url=${href}`} />
-          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
           <title>Auto team</title>
           <link rel="canonical" href={href} />
         </head>

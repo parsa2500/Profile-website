@@ -184,16 +184,26 @@ html[data-template="cinematic"] {
   --glow-a: color-mix(in srgb, #e8c47c 22%, transparent);
   --glow-b: color-mix(in srgb, #ffffff 4%, transparent);
   --header-bg: color-mix(in srgb, var(--color-bg) 72%, transparent);
-  /* Match header h-14; md bump below */
-  --header-h: 3.5rem;
+  /* Match header h-14 plus the notch; md bump below */
+  --header-h: calc(3.5rem + env(safe-area-inset-top, 0px));
   --cinematic-remaining: calc(100svh - var(--header-h));
   --cinematic-gap: calc(var(--cinematic-remaining) * 0.1);
   --cinematic-band: calc(var(--cinematic-remaining) * 0.8);
+  --product-frame: min(calc(var(--cinematic-band) * 0.5), 22rem);
 }
 
 @media (min-width: 768px) {
   html[data-template="cinematic"] {
-    --header-h: 4rem; /* match header md:h-16 */
+    --header-h: calc(4rem + env(safe-area-inset-top, 0px)); /* match header md:h-16 */
+  }
+}
+
+/* Phone: give the pinned frame almost the full stage so copy and cards match the desktop composition. */
+@media (max-width: 767px) {
+  html[data-template="cinematic"] {
+    --cinematic-gap: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    --cinematic-band: calc(var(--cinematic-remaining) - (var(--cinematic-gap) * 2));
+    --product-frame: min(calc(var(--cinematic-band) * 0.36), 13.5rem);
   }
 }
 
@@ -218,6 +228,30 @@ html[data-template="cinematic"] .cinematic-flow {
 html[data-template="cinematic"] .cinematic-pad {
   box-sizing: border-box;
   padding-block: var(--cinematic-gap);
+}
+
+/* Fluid display below md, then the same 6rem hero / 3.75rem titles as desktop. */
+html[data-template="cinematic"] .cine-display {
+  font-size: clamp(4rem, 11vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+html[data-template="cinematic"] .cine-title {
+  font-size: clamp(2.6rem, 7.5vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+@media (min-width: 768px) {
+  html[data-template="cinematic"] .cine-display {
+    font-size: 6rem;
+    letter-spacing: -0.04em;
+  }
+
+  html[data-template="cinematic"] .cine-title {
+    font-size: 3.75rem;
+  }
 }
 
 html[data-template="cinematic"] .atmosphere-grid {
@@ -272,6 +306,27 @@ html[data-template="cinematic"] .liquid-glass-chip {
   background: color-mix(in srgb, var(--color-muted) 55%, transparent);
   backdrop-filter: blur(12px) saturate(1.3);
   -webkit-backdrop-filter: blur(12px) saturate(1.3);
+}
+
+@media (max-width: 767px) {
+  html[data-template="cinematic"] .liquid-glass {
+    backdrop-filter: blur(8px) saturate(1.25);
+    -webkit-backdrop-filter: blur(8px) saturate(1.25);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, white 22%, transparent),
+      0 8px 24px color-mix(in srgb, black 28%, transparent);
+  }
+
+  html[data-template="cinematic"] .liquid-glass-sm,
+  html[data-template="cinematic"] .liquid-glass-chip,
+  html[data-template="cinematic"] .liquid-header {
+    backdrop-filter: blur(8px) saturate(1.2);
+    -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  }
+
+  .atmosphere-grain {
+    display: none;
+  }
 }
 
 html.soft-cursor,

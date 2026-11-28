@@ -214,7 +214,7 @@ export function Marquee({ text }: { text: string }) {
   return (
     <div className="pointer-events-none absolute inset-x-0 top-8 overflow-hidden" aria-hidden="true">
       <motion.div
-        className="flex w-max text-6xl font-medium whitespace-nowrap text-ink/10 md:text-8xl"
+        className="flex w-max text-[clamp(2.75rem,8vw,6rem)] font-medium whitespace-nowrap text-ink/10"
         animate={{ x: ["0%", "-50%"] }}
         transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
       >

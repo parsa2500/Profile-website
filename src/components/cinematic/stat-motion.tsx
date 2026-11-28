@@ -77,7 +77,7 @@ export function CitySlot({
         {cities.map((city) => (
           <span
             key={city}
-            className="block shrink-0 leading-none"
+            className="block shrink-0 truncate leading-none"
             style={{ height: `${line}em`, lineHeight: `${line}em` }}
           >
             {city}
