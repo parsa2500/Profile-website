@@ -38,6 +38,10 @@
       "fa": "محصولات",
       "en": "Products"
     },
+    "order": {
+      "fa": "سفارش",
+      "en": "Order"
+    },
     "team": {
       "fa": "تیم",
       "en": "Team"
@@ -278,6 +282,48 @@
         ],
         "image": "/templates/about.jpg",
         "url": ""
+      }
+    ]
+  },
+  "offerings": {
+    "eyebrow": {
+      "fa": "سفارش",
+      "en": "Order"
+    },
+    "title": {
+      "fa": "محصول یا خدمت",
+      "en": "Product or service"
+    },
+    "intro": {
+      "fa": "آنچه را لازم دارید انتخاب کنید و توضیحش را بخوانید؛ سفارش از راه تماس ثبت می‌شود.",
+      "en": "Pick what you need, read the description, and place the order through contact."
+    },
+    "items": [
+      {
+        "id": "offer-pulse",
+        "visible": true,
+        "kind": "product",
+        "name": {
+          "fa": "Pulse Board",
+          "en": "Pulse Board"
+        },
+        "description": {
+          "fa": "داشبورد سبک برای وضعیت پروژه، تحویل و سیگنال‌های پشتیبانی. مناسب تیمی که می‌خواهد پیشرفت و مراقبت را در یک صفحه ببیند.",
+          "en": "A light dashboard for project status, delivery, and support signals. For a team that wants progress and care on one screen."
+        }
+      },
+      {
+        "id": "offer-research",
+        "visible": true,
+        "kind": "service",
+        "name": {
+          "fa": "اسپرینت تحقیق",
+          "en": "Research sprint"
+        },
+        "description": {
+          "fa": "یک دوره کوتاه مصاحبه و تست کاربردپذیری تا فرضیه محصول روشن شود و بک‌لاگ بعدی قابل اتکا باشد.",
+          "en": "A short run of interviews and usability tests so the product hypothesis is clear and the next backlog is reliable."
+        }
       }
     ]
   },

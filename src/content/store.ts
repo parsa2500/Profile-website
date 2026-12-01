@@ -1,5 +1,5 @@
 ﻿import { cache } from "react";
-import { mkdir, readFile, writeFile } from "fs/promises";
+import { mkdir, readFile, rename, unlink, writeFile } from "fs/promises";
 import path from "path";
 import { createSeed } from "./seed";
 import type {
@@ -18,6 +18,31 @@ import type {
 } from "./types";
 
 const contentPath = path.join(process.cwd(), "data", "content.json");
+
+function parseContent(raw: string): unknown {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw new SyntaxError("Empty content file");
+  }
+  return JSON.parse(trimmed);
+}
+
+async function writeContentFile(json: string) {
+  await mkdir(path.dirname(contentPath), { recursive: true });
+  const tempPath = `${contentPath}.${process.pid}.tmp`;
+  await writeFile(tempPath, json, "utf8");
+  try {
+    await rename(tempPath, contentPath);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code !== "EPERM" && code !== "EEXIST") {
+      await unlink(tempPath).catch(() => {});
+      throw error;
+    }
+    await unlink(contentPath).catch(() => {});
+    await rename(tempPath, contentPath);
+  }
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -381,9 +406,10 @@ function normalizeProject(value: unknown, index: number): ProjectItem {
 export const getContent = cache(async (): Promise<SiteContent> => {
   try {
     const raw = await readFile(contentPath, "utf8");
-    return normalize(JSON.parse(raw));
+    return normalize(parseContent(raw));
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
+    // Missing, empty, or half-written JSON: serve seed instead of crashing the page.
     if (code !== "ENOENT" && !(error instanceof SyntaxError)) {
       throw error;
     }
@@ -392,8 +418,7 @@ export const getContent = cache(async (): Promise<SiteContent> => {
   // Empty Liara disk mounts hide the repo file; seed once so admin edits persist.
   const seeded = createSeed();
   try {
-    await mkdir(path.dirname(contentPath), { recursive: true });
-    await writeFile(contentPath, JSON.stringify(seeded, null, 2), "utf8");
+    await writeContentFile(JSON.stringify(seeded, null, 2));
   } catch {
     // Read-only filesystem or race: still serve seed in-memory.
   }
@@ -402,7 +427,6 @@ export const getContent = cache(async (): Promise<SiteContent> => {
 
 export async function saveContent(content: unknown) {
   const next = normalize(content);
-  await mkdir(path.dirname(contentPath), { recursive: true });
-  await writeFile(contentPath, JSON.stringify(next, null, 2), "utf8");
+  await writeContentFile(JSON.stringify(next, null, 2));
   return next;
 }

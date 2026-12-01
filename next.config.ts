@@ -7,6 +7,7 @@ const isStatic = process.env.STATIC_EXPORT === "1";
 const basePath = isStatic ? "/Profile-website" : "";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   ...(isStatic
     ? {
         output: "export" as const,

@@ -1890,7 +1890,7 @@ export function Editor({ initial }: { initial: SiteContent }) {
             <iframe
               key={`${previewLocale}-${previewKey}`}
               title="Site preview"
-              src={previewLocale === "fa" ? "/" : "/en"}
+              src={previewLocale === "fa" ? "/fa" : "/en"}
               className="h-[70vh] w-full rounded-2xl border border-line bg-paper"
             />
           </PanelCard>
